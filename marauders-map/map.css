@@ -1,0 +1,746 @@
+/* ===================================================================
+   The Marauder's Map — visual style
+   Antique parchment, sepia ink, hand-drawn serif type.
+   =================================================================== */
+
+:root {
+  --ink:           #3b2412;   /* main quill ink */
+  --ink-soft:      #6b4426;   /* faded ink */
+  --ink-fade:      #8a6238;   /* very faded marginalia */
+  --parch-light:   #e8d2a3;
+  --parch:         #d4b787;
+  --parch-dark:    #a87f4d;
+  --parch-shadow:  #6b4a23;
+  --bg:            #1a1208;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'IM Fell English', 'Garamond', 'Georgia', serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------
+   PARCHMENT — the page background
+   Layered radial gradients give the warm, uneven paper tone, then a
+   procedural noise SVG (data-uri) is overlaid for fibre texture, then
+   a vignette + corner stains burn the edges.
+   ------------------------------------------------------------------ */
+.parchment {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 30% 25%, #ecd5a5 0%, #d8b988 38%, #b8945c 72%, #8a6432 100%);
+  box-shadow: inset 0 0 220px rgba(40, 22, 6, 0.65);
+}
+
+/* Procedural fibre/grain texture */
+.parchment::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0 0.04  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 600px 600px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Larger blotches + dark corner vignette */
+.parchment::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 8% 92%, rgba(70, 35, 12, 0.28), transparent 22%),
+    radial-gradient(circle at 92% 8%, rgba(70, 35, 12, 0.25), transparent 22%),
+    radial-gradient(circle at 92% 92%, rgba(70, 35, 12, 0.22), transparent 22%),
+    radial-gradient(circle at 8% 8%, rgba(70, 35, 12, 0.22), transparent 22%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(35, 18, 3, 0.45) 100%);
+}
+
+/* ------------------------------------------------------------------
+   VIEWPORT  +  WORLD  — the pan/zoom surface
+   ------------------------------------------------------------------ */
+.viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: grab;
+  overflow: hidden;
+  /* prevent native mobile gestures fighting our pan/zoom */
+  touch-action: none;
+}
+.viewport.dragging { cursor: grabbing; }
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1800px;
+  height: 1000px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+#map,
+#footsteps {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#footsteps { pointer-events: none; }
+
+/* ------------------------------------------------------------------
+   SVG MAP TYPOGRAPHY & STROKES
+   ------------------------------------------------------------------ */
+#map text {
+  fill: var(--ink);
+  font-family: 'IM Fell English', 'Garamond', serif;
+}
+
+#map .title {
+  font-family: 'Cinzel', 'IM Fell English SC', serif;
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: 2px;
+  fill: var(--ink);
+}
+
+#map .label {
+  font-size: 18px;
+  font-style: italic;
+}
+#map .label.sublabel { font-size: 16px; }
+#map .cap {
+  font-size: 13px;
+  font-style: italic;
+  fill: var(--ink-soft);
+}
+
+#map .cartouche-line {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  letter-spacing: 3px;
+  fill: var(--ink);
+}
+#map .cartouche-italic {
+  font-style: italic;
+  font-size: 14px;
+  fill: var(--ink-soft);
+}
+
+/* Labels (and other "fade-in" elements) start invisible and fade in
+   after the ink-draw reveal completes. */
+#map .label,
+#map .cap,
+#map .title,
+#map .cartouche-line,
+#map .cartouche-italic,
+#map .prints-deco,
+#map .stains {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+#map.revealed .label,
+#map.revealed .cap,
+#map.revealed .title,
+#map.revealed .cartouche-line,
+#map.revealed .cartouche-italic,
+#map.revealed .prints-deco,
+#map.revealed .stains {
+  opacity: 1;
+}
+
+/* The corridor + connector lines are slightly lighter so rooms read first */
+#map .path-lines { stroke: var(--ink-soft); }
+
+/* ------------------------------------------------------------------
+   FLOATING UI
+   ------------------------------------------------------------------ */
+.ui-top {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  text-align: center;
+  pointer-events: none;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 240, 210, 0.35);
+  transition: opacity 300ms ease;
+}
+.ui-bottom { transition: opacity 300ms ease; }
+.panel     { transition: opacity 300ms ease; }
+.ui-top h1 {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: 7px;
+  margin: 0;
+}
+.ui-top .subtitle {
+  font-size: 14px;
+  margin-top: 4px;
+  color: var(--ink-soft);
+}
+
+.ui-bottom {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  text-transform: lowercase;
+  background: rgba(232, 210, 163, 0.55);
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 36, 18, 0.25);
+  backdrop-filter: blur(2px);
+}
+.ui-bottom .dot { opacity: 0.6; }
+.ui-bottom button {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgba(59, 36, 18, 0.4);
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 150ms ease, color 150ms ease;
+}
+.ui-bottom button:hover {
+  background: var(--ink);
+  color: var(--parch-light);
+}
+
+/* ------------------------------------------------------------------
+   The reveal animation is driven by JS (it measures path lengths and
+   sets stroke-dasharray inline) but we still want sensible defaults
+   while everything is loading.
+   ------------------------------------------------------------------ */
+#map .reveal {
+  /* prevent a flash of fully-drawn ink before JS kicks in */
+  visibility: hidden;
+}
+#map.armed .reveal { visibility: visible; }
+
+/* ==================================================================
+   SIDE PANEL  —  building → room list, search, occupancy badges
+   ================================================================== */
+.panel {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  bottom: 70px;
+  width: 300px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: rgba(232, 210, 163, 0.78);
+  border: 1px solid rgba(59, 36, 18, 0.30);
+  border-radius: 10px;
+  backdrop-filter: blur(3px);
+  box-shadow: 0 4px 20px rgba(40, 22, 6, 0.35);
+  color: var(--ink);
+  font-family: 'IM Fell English', Garamond, serif;
+  overflow: hidden;
+}
+
+.panel-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px dashed rgba(59, 36, 18, 0.3);
+}
+.panel-head h2 {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 3px;
+  margin: 0;
+}
+.panel-head .muted {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin: 4px 0 10px;
+}
+.panel-head .muted strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.search-wrap { position: relative; }
+#search {
+  width: 100%;
+  font: 14px 'IM Fell English', Garamond, serif;
+  background: rgba(255, 245, 220, 0.6);
+  color: var(--ink);
+  border: 1px solid rgba(59, 36, 18, 0.35);
+  border-radius: 6px;
+  padding: 6px 10px;
+  outline: none;
+  transition: border-color 120ms;
+}
+#search:focus { border-color: var(--ink); }
+#search::placeholder { color: var(--ink-fade); font-style: italic; }
+
+.search-hits {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0; right: 0;
+  background: rgba(245, 224, 180, 0.96);
+  border: 1px solid rgba(59, 36, 18, 0.35);
+  border-radius: 6px;
+  max-height: 230px;
+  overflow-y: auto;
+  z-index: 10;
+  box-shadow: 0 6px 20px rgba(40, 22, 6, 0.3);
+}
+.search-hits.open { display: block; }
+.search-hits .hit {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font: 13px 'IM Fell English', serif;
+  padding: 6px 10px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed rgba(59, 36, 18, 0.18);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+.search-hits .hit:last-child { border-bottom: 0; }
+.search-hits .hit:hover { background: rgba(59, 36, 18, 0.10); }
+.search-hits .hit .hr { color: var(--ink-soft); font-style: italic; font-size: 12px; }
+.search-hits .no-hit {
+  padding: 10px;
+  font: italic 13px 'IM Fell English', serif;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.panel-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 8px 12px;
+}
+.panel-list .bldg {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--ink-soft);
+  margin: 12px 8px 4px;
+  text-transform: uppercase;
+}
+.panel-list .room {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  margin: 2px 0;
+  font: 14px 'IM Fell English', serif;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms, border-color 120ms;
+}
+.panel-list .room:hover {
+  background: rgba(59, 36, 18, 0.10);
+  border-color: rgba(59, 36, 18, 0.25);
+}
+.panel-list .room .rn { font-style: italic; }
+.panel-list .room .rc {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* heat colours echoed from the badges on the map */
+.room.low  .rc { background: rgba(95, 130, 70,  0.30); color: #2c4520; }
+.room.med  .rc { background: rgba(180, 130, 40, 0.40); color: #5a3e10; }
+.room.high .rc { background: rgba(200, 90,  30, 0.50); color: #5a1c08; }
+.room.over .rc { background: rgba(170, 40,  30, 0.65); color: #fbeede; }
+
+.panel-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  border-top: 1px dashed rgba(59, 36, 18, 0.3);
+  font-style: italic;
+}
+.panel-foot .key {
+  font-size: 22px;
+  line-height: 0;
+  position: relative;
+  top: -2px;
+}
+.panel-foot .key.low  { color: #5f8246; }
+.panel-foot .key.med  { color: #b48228; }
+.panel-foot .key.high { color: #c85a1e; }
+.panel-foot .key.over { color: #aa281e; }
+
+@media (max-width: 700px) {
+  .panel { display: none; }
+}
+
+/* ==================================================================
+   VIEW STATE  —  body[data-view] gates which top-level UI is visible.
+   Default (no attr) treats everything as "buildings" for safety.
+   ================================================================== */
+body[data-view="buildings"] .ui-top,
+body[data-view="buildings"] .ui-bottom,
+body[data-view="buildings"] .panel,
+body[data-view="buildings"] .map-back,
+body[data-view="buildings"] .map-rooms-btn { opacity: 0; pointer-events: none; }
+
+body[data-view="rooms"] .ui-top,
+body[data-view="rooms"] .ui-bottom,
+body[data-view="rooms"] .panel,
+body[data-view="rooms"] .map-back,
+body[data-view="rooms"] .map-rooms-btn { opacity: 0; pointer-events: none; }
+
+body[data-view="map"] .map-back,
+body[data-view="map"] .map-rooms-btn { opacity: 1; pointer-events: auto; }
+
+/* Dim non-active buildings on the SVG map */
+#map .building.inactive { opacity: 0.10; transition: opacity 600ms ease; }
+#map .building          { transition: opacity 600ms ease; }
+
+/* Fade everything decorative when a building is the focus */
+body[data-view="map"][data-view] .stains,
+body[data-view="map"] .cartouche  { opacity: 0.35; transition: opacity 500ms ease; }
+
+/* ==================================================================
+   FULL-SCREEN OVERLAYS  (.screen)
+   ================================================================== */
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 28px;
+  background: rgba(232, 210, 163, 0.94);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity 420ms ease, transform 420ms ease;
+  pointer-events: none;
+  overflow-y: auto;
+}
+.screen[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.screen-head {
+  text-align: center;
+  margin-bottom: 22px;
+  position: relative;
+  width: 100%;
+}
+.screen-head h1 {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: 8px;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 240, 210, 0.4);
+}
+.screen-subtitle {
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+
+.screen-foot {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  gap: 18px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.screen-foot .key {
+  font-style: normal;
+  font-size: 22px;
+  line-height: 0;
+  position: relative;
+  top: 4px;
+  margin-right: 4px;
+}
+.screen-foot .key.low  { color: #5f8246; }
+.screen-foot .key.med  { color: #b48228; }
+.screen-foot .key.high { color: #c85a1e; }
+.screen-foot .key.over { color: #aa281e; }
+
+.link-btn {
+  font: 13px 'Cinzel', 'IM Fell English SC', serif;
+  letter-spacing: 3px;
+  text-transform: lowercase;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgba(59, 36, 18, 0.4);
+  border-radius: 999px;
+  padding: 8px 22px;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.link-btn:hover {
+  background: var(--ink);
+  color: var(--parch-light);
+}
+.link-btn.back {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  padding: 6px 16px;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+/* ==================================================================
+   BUILDING CARDS
+   ================================================================== */
+.building-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(220px, 320px));
+  gap: 32px;
+  margin: 12px auto 28px;
+  align-items: end;
+  width: 100%;
+  max-width: 1100px;
+  flex: 1;
+}
+
+.building-card {
+  --card-ink: #3b2412;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(245, 224, 180, 0.55);
+  border: 1px solid rgba(59, 36, 18, 0.30);
+  border-radius: 12px;
+  padding: 18px 18px 20px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--card-ink);
+  text-align: center;
+  transition:
+    transform 280ms cubic-bezier(.3,.9,.3,1.1),
+    box-shadow 280ms ease,
+    border-color 200ms ease,
+    background 200ms ease;
+  box-shadow: 0 6px 18px rgba(40, 22, 6, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+.building-card::before {
+  /* aged paper texture under the artwork */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0 0.04  0 0 0 0.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 400px 400px;
+  mix-blend-mode: multiply;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.building-card:hover {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 14px 30px rgba(40, 22, 6, 0.32);
+  border-color: rgba(59, 36, 18, 0.55);
+  background: rgba(248, 230, 188, 0.78);
+}
+.building-card:active {
+  transform: translateY(-2px) scale(1.02);
+  transition-duration: 80ms;
+}
+.building-card h2 {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 4px;
+  margin-top: 14px;
+  position: relative;
+}
+.building-card .bcount {
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+  position: relative;
+}
+.building-card .bcount strong {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ink);
+}
+.building-card .bcount .rrooms {
+  color: var(--ink-fade);
+  margin-left: 2px;
+}
+
+.building-art {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+  color: var(--card-ink);
+  filter: drop-shadow(0 2px 0 rgba(255, 240, 210, 0.3));
+}
+.building-art svg {
+  width: 90%;
+  height: 100%;
+  pointer-events: none;
+}
+.building-card:hover .building-art { color: #2a190a; }
+
+/* ==================================================================
+   ALL-ROOMS GRID  (rooms-screen)
+   ================================================================== */
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+}
+.rooms-grid .rooms-bldg {
+  grid-column: 1 / -1;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-top: 14px;
+  margin-bottom: -2px;
+  border-bottom: 1px dashed rgba(59, 36, 18, 0.3);
+  padding-bottom: 6px;
+}
+.rooms-grid .rooms-bldg:first-child { margin-top: 0; }
+
+.room-card {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 6px;
+  background: rgba(245, 224, 180, 0.60);
+  border: 1px solid rgba(59, 36, 18, 0.30);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+.room-card:hover {
+  transform: translateY(-3px);
+  background: rgba(248, 230, 188, 0.85);
+  border-color: rgba(59, 36, 18, 0.55);
+}
+.room-card .rc-name {
+  font-style: italic;
+  font-size: 16px;
+}
+.room-card .rc-bar {
+  height: 6px;
+  background: rgba(59, 36, 18, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.room-card .rc-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 400ms ease;
+}
+.room-card.low  .rc-bar span { background: #6f9457; }
+.room-card.med  .rc-bar span { background: #b48228; }
+.room-card.high .rc-bar span { background: #c85a1e; }
+.room-card.over .rc-bar span { background: #aa281e; }
+.room-card .rc-num {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+.room-card .rc-cap {
+  color: var(--ink-soft);
+  font-weight: 400;
+  margin-left: 4px;
+  font-size: 13px;
+}
+.room-card.over .rc-cur { color: #aa281e; }
+
+/* ==================================================================
+   "All buildings" / "All rooms" floating buttons (visible in MAP view)
+   ================================================================== */
+.map-back,
+.map-rooms-btn {
+  position: absolute;
+  top: 18px;
+  z-index: 6;
+  font: 13px 'Cinzel', serif;
+  letter-spacing: 3px;
+  color: var(--ink);
+  background: rgba(232, 210, 163, 0.78);
+  border: 1px solid rgba(59, 36, 18, 0.35);
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, opacity 300ms ease;
+  text-transform: lowercase;
+}
+.map-back        { left:  18px; }
+.map-rooms-btn   { left: 170px; }
+.map-back:hover, .map-rooms-btn:hover {
+  background: var(--ink);
+  color: var(--parch-light);
+}
+
+@media (max-width: 900px) {
+  .building-grid { grid-template-columns: 1fr; max-width: 380px; }
+  .screen-head h1 { font-size: 28px; letter-spacing: 5px; }
+}

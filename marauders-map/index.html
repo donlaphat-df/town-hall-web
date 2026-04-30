@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>The Marauder's Map</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="map.css" />
+</head>
+<body>
+  <!-- The whole document is a piece of parchment -->
+  <main class="parchment">
+    <!-- Pannable / zoomable viewport -->
+    <div class="viewport" id="viewport">
+      <!-- The "world": SVG map + Canvas footstep overlay share these coordinates -->
+      <div class="world" id="world">
+        <!-- Hand-drawn map, rendered as SVG so strokes can be revealed -->
+        <svg
+          id="map"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 1800 1000"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <!-- A "rough ink" filter: turbulence pushes pixels around to mimic a quill -->
+            <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" />
+              <feDisplacementMap in="SourceGraphic" scale="3.2" />
+            </filter>
+            <filter id="rough-soft" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="9" />
+              <feDisplacementMap in="SourceGraphic" scale="1.6" />
+            </filter>
+
+            <!-- Faded, blotchy ink fill for stains -->
+            <radialGradient id="stain" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#3b2412" stop-opacity="0.55" />
+              <stop offset="60%" stop-color="#3b2412" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#3b2412" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Marker for path arrowheads (small leaf-like cap) -->
+            <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4">
+              <circle cx="3" cy="3" r="2" fill="#3b2412" />
+            </marker>
+
+            <!-- Reusable footprint pair shape (for decorative trails on the map itself) -->
+            <symbol id="prints" viewBox="0 0 20 16" overflow="visible">
+              <ellipse cx="6"  cy="4"  rx="2.4" ry="1.4" fill="#3b2412" opacity="0.55" />
+              <ellipse cx="14" cy="12" rx="2.4" ry="1.4" fill="#3b2412" opacity="0.55" />
+            </symbol>
+          </defs>
+
+          <!-- Aged ink stains scattered behind everything -->
+          <g class="stains" opacity="0.35">
+            <ellipse cx="320" cy="500" rx="55" ry="35" fill="url(#stain)" />
+            <ellipse cx="1620" cy="100" rx="60" ry="38" fill="url(#stain)" />
+            <ellipse cx="60" cy="80" rx="50" ry="32" fill="url(#stain)" />
+            <ellipse cx="900" cy="60" rx="80" ry="22" fill="url(#stain)" />
+            <ellipse cx="1700" cy="850" rx="55" ry="38" fill="url(#stain)" />
+          </g>
+
+          <!-- Decorative outer border, like the printed map -->
+          <g filter="url(#rough-soft)" class="frame">
+            <rect
+              x="20" y="20" width="1760" height="960"
+              fill="none" stroke="#3b2412" stroke-width="2.2"
+              class="reveal"
+            />
+            <rect
+              x="34" y="34" width="1732" height="932"
+              fill="none" stroke="#3b2412" stroke-width="0.8" stroke-dasharray="8 4"
+              class="reveal"
+            />
+          </g>
+
+          <!-- ============================================================ -->
+          <!--   DATA FIRST  (top-left cluster)                              -->
+          <!-- ============================================================ -->
+          <g class="building" data-bldg="Data First" filter="url(#rough)">
+            <text class="title reveal-text" x="305" y="120" text-anchor="middle">
+              Data First
+            </text>
+
+            <!-- AI Room -->
+            <g class="room">
+              <rect x="120" y="160" rx="14" ry="14" width="130" height="90"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="185" y="200" text-anchor="middle">AI</text>
+              <text class="label sublabel" x="185" y="222" text-anchor="middle">Room</text>
+              <text class="cap" x="185" y="240" text-anchor="middle">(Cap 5)</text>
+            </g>
+
+            <!-- Dat2 Room -->
+            <g class="room">
+              <rect x="260" y="160" rx="14" ry="14" width="160" height="90"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="340" y="200" text-anchor="middle">Dat2</text>
+              <text class="label sublabel" x="340" y="222" text-anchor="middle">Room</text>
+              <text class="cap" x="340" y="240" text-anchor="middle">(Cap 8)</text>
+            </g>
+
+            <!-- Datalab Room -->
+            <g class="room">
+              <rect x="120" y="270" rx="14" ry="14" width="300" height="120"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="270" y="320" text-anchor="middle">Datalab Room</text>
+              <text class="cap" x="270" y="350" text-anchor="middle">(Cap 15)</text>
+            </g>
+
+            <!-- Cafe Room -->
+            <g class="room">
+              <path
+                d="M440 200
+                   Q440 165 480 165
+                   L640 165
+                   Q700 165 700 230
+                   L700 360
+                   Q700 395 660 395
+                   L470 395
+                   Q440 395 440 360 Z"
+                fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="570" y="280" text-anchor="middle">Cafe Room</text>
+              <text class="cap" x="570" y="308" text-anchor="middle">(Cap 30)</text>
+            </g>
+          </g>
+
+          <!-- footprints scattered around Data First -->
+          <g class="prints-deco">
+            <use href="#prints" width="20" height="16" x="430" y="430" transform="rotate(20 430 430)" />
+            <use href="#prints" width="20" height="16" x="470" y="465" transform="rotate(20 470 465)" />
+            <use href="#prints" width="20" height="16" x="515" y="495" transform="rotate(20 515 495)" />
+          </g>
+
+          <!-- ============================================================ -->
+          <!--   T-BUILDING (bottom-left cluster)                            -->
+          <!-- ============================================================ -->
+          <g class="building" data-bldg="T-Building" filter="url(#rough)">
+            <text class="title reveal-text" x="430" y="610" text-anchor="middle">
+              T-Building
+            </text>
+
+            <!-- Sound Studio Room: hexagonal-ish polygon -->
+            <g class="room">
+              <polygon
+                points="120,690 220,650 320,690 320,860 220,900 120,860"
+                fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="220" y="770" text-anchor="middle">Sound Studio</text>
+              <text class="label sublabel" x="220" y="795" text-anchor="middle">Room</text>
+              <text class="cap" x="220" y="816" text-anchor="middle">(Cap 25)</text>
+            </g>
+
+            <!-- dee_daa_bar Room -->
+            <g class="room">
+              <rect x="335" y="660" rx="10" ry="10" width="200" height="220"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="435" y="765" text-anchor="middle">dee_daa_bar</text>
+              <text class="label sublabel" x="435" y="790" text-anchor="middle">Room</text>
+              <text class="cap" x="435" y="812" text-anchor="middle">(Cap 30)</text>
+            </g>
+
+            <!-- Hey Haa Room: angled right wall -->
+            <g class="room">
+              <path
+                d="M550 660
+                   L760 660
+                   L820 720
+                   L820 820
+                   L760 880
+                   L550 880 Z"
+                fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="685" y="765" text-anchor="middle">Hey Haa Room</text>
+              <text class="cap" x="685" y="795" text-anchor="middle">(Cap 50)</text>
+            </g>
+
+            <!-- A tiny compass rose -->
+            <g class="compass" transform="translate(70 920)">
+              <circle r="22" fill="none" stroke="#3b2412" stroke-width="1.4" class="reveal" />
+              <path d="M0,-22 L4,0 L0,22 L-4,0 Z" fill="#3b2412" class="reveal" />
+              <path d="M-22,0 L0,4 L22,0 L0,-4 Z" fill="#3b2412" opacity="0.6" class="reveal" />
+              <text class="cap" x="0" y="-28" text-anchor="middle">N</text>
+            </g>
+          </g>
+
+          <!-- ============================================================ -->
+          <!--   FEFL DDB (right cluster, the big complex)                   -->
+          <!-- ============================================================ -->
+          <g class="building" data-bldg="FEFL DDB" filter="url(#rough)">
+            <text class="title reveal-text" x="1330" y="120" text-anchor="middle">
+              ❦  FEFL DDB  ❦
+            </text>
+
+            <!-- AM Room -->
+            <g class="room">
+              <rect x="1080" y="155" rx="10" ry="10" width="140" height="100"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1150" y="200" text-anchor="middle">AM</text>
+              <text class="label sublabel" x="1150" y="222" text-anchor="middle">Room</text>
+              <text class="cap" x="1150" y="242" text-anchor="middle">(Cap 8)</text>
+            </g>
+
+            <!-- Lounge Room -->
+            <g class="room">
+              <rect x="1230" y="155" rx="10" ry="10" width="140" height="100"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1300" y="200" text-anchor="middle">Lounge</text>
+              <text class="label sublabel" x="1300" y="222" text-anchor="middle">Room</text>
+              <text class="cap" x="1300" y="242" text-anchor="middle">(Cap 8)</text>
+            </g>
+
+            <!-- Aquarium: arched top -->
+            <g class="room">
+              <path
+                d="M1450 200
+                   Q1450 150 1530 150
+                   Q1610 150 1610 200
+                   L1610 290
+                   Q1610 305 1595 305
+                   L1465 305
+                   Q1450 305 1450 290 Z"
+                fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1530" y="225" text-anchor="middle">Aquarium</text>
+              <text class="cap" x="1530" y="252" text-anchor="middle">(Cap 12)</text>
+              <!-- subtle waves inside -->
+              <path d="M1470 275 q15 -8 30 0 t30 0 t30 0"
+                    fill="none" stroke="#3b2412" stroke-width="1" opacity="0.45" class="reveal" />
+            </g>
+
+            <!-- Pizza Room (upper) -->
+            <g class="room">
+              <rect x="990" y="290" rx="10" ry="10" width="160" height="120"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1070" y="340" text-anchor="middle">Pizza</text>
+              <text class="label sublabel" x="1070" y="362" text-anchor="middle">Room</text>
+              <text class="cap" x="1070" y="382" text-anchor="middle">(Cap 16)</text>
+            </g>
+
+            <!-- R Rom Dee Room (center) -->
+            <g class="room">
+              <rect x="1170" y="280" rx="12" ry="12" width="220" height="160"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1280" y="340" text-anchor="middle">R Rom Dee</text>
+              <text class="label sublabel" x="1280" y="365" text-anchor="middle">Room</text>
+              <text class="cap" x="1280" y="390" text-anchor="middle">(Cap 16)</text>
+            </g>
+
+            <!-- Board Room: angled right side -->
+            <g class="room">
+              <path
+                d="M1410 320
+                   L1610 320
+                   Q1670 320 1670 380
+                   L1670 460
+                   Q1670 500 1620 500
+                   L1410 500 Z"
+                fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1530" y="405" text-anchor="middle">Board Room</text>
+              <text class="cap" x="1530" y="432" text-anchor="middle">(Cap 18)</text>
+            </g>
+
+            <!-- Pizza Room (lower) -->
+            <g class="room">
+              <rect x="990" y="430" rx="10" ry="10" width="160" height="120"
+                    fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1070" y="480" text-anchor="middle">Pizza</text>
+              <text class="label sublabel" x="1070" y="502" text-anchor="middle">Room</text>
+              <text class="cap" x="1070" y="522" text-anchor="middle">(Cap 16)</text>
+            </g>
+
+            <!-- Amazon Room: rounded base -->
+            <g class="room">
+              <path
+                d="M1170 540
+                   L1390 540
+                   L1390 720
+                   Q1390 770 1340 770
+                   L1220 770
+                   Q1170 770 1170 720 Z"
+                fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1280" y="630" text-anchor="middle">Amazon Room</text>
+              <text class="cap" x="1280" y="660" text-anchor="middle">(Cap 25)</text>
+            </g>
+
+            <!-- Terrace Room: rounded base -->
+            <g class="room">
+              <path
+                d="M1410 540
+                   L1640 540
+                   L1640 720
+                   Q1640 770 1590 770
+                   L1460 770
+                   Q1410 770 1410 720 Z"
+                fill="none" stroke="#3b2412" stroke-width="2.4" class="reveal" />
+              <text class="label" x="1525" y="630" text-anchor="middle">Terrace Room</text>
+              <text class="cap" x="1525" y="660" text-anchor="middle">(Cap 25)</text>
+            </g>
+
+            <!-- inner connector corridors (thin lines) -->
+            <g class="corridor" stroke="#3b2412" stroke-width="1.2" fill="none" opacity="0.85">
+              <line x1="1150" y1="255" x2="1150" y2="290" class="reveal" />
+              <line x1="1300" y1="255" x2="1300" y2="280" class="reveal" />
+              <line x1="1530" y1="305" x2="1530" y2="320" class="reveal" />
+              <line x1="1170" y1="360" x2="1150" y2="360" class="reveal" />
+              <line x1="1170" y1="490" x2="1150" y2="490" class="reveal" />
+              <line x1="1280" y1="440" x2="1280" y2="540" class="reveal" />
+              <line x1="1500" y1="500" x2="1500" y2="540" class="reveal" />
+            </g>
+          </g>
+
+          <!-- footprints around FEFL DDB -->
+          <g class="prints-deco">
+            <use href="#prints" width="20" height="16" x="940" y="320" transform="rotate(60 940 320)" />
+            <use href="#prints" width="20" height="16" x="930" y="370" transform="rotate(80 930 370)" />
+            <use href="#prints" width="20" height="16" x="935" y="430" transform="rotate(95 935 430)" />
+            <use href="#prints" width="20" height="16" x="1700" y="600" transform="rotate(-30 1700 600)" />
+            <use href="#prints" width="20" height="16" x="1700" y="650" transform="rotate(-20 1700 650)" />
+            <use href="#prints" width="20" height="16" x="1700" y="700" transform="rotate(-10 1700 700)" />
+          </g>
+
+          <!-- ============================================================ -->
+          <!--   PATHWAYS  (corridors connecting the buildings)              -->
+          <!-- ============================================================ -->
+          <g class="path-lines" stroke="#3b2412" fill="none" stroke-width="1.4"
+             stroke-dasharray="6 6" opacity="0.7">
+            <!-- Data First → FEFL DDB -->
+            <path d="M700 290 C 800 310, 900 240, 990 320" class="reveal" />
+            <!-- T-Building → FEFL DDB -->
+            <path d="M820 770 C 900 720, 940 600, 990 500" class="reveal" />
+            <!-- Data First → T-Building -->
+            <path d="M270 400 C 250 500, 250 580, 230 650" class="reveal" />
+          </g>
+
+          <!-- A title cartouche, like the original Marauder's Map -->
+          <g class="cartouche" filter="url(#rough-soft)" transform="translate(900 880)">
+            <path
+              d="M-280 -50
+                 Q-300 -50 -300 -25
+                 L-300 25
+                 Q-300 50 -280 50
+                 L280 50
+                 Q300 50 300 25
+                 L300 -25
+                 Q300 -50 280 -50 Z"
+              fill="rgba(59,36,18,0.04)"
+              stroke="#3b2412" stroke-width="1.5"
+              class="reveal" />
+            <text class="cartouche-line" x="0" y="-12" text-anchor="middle">
+              Messrs. Moony, Wormtail, Padfoot &amp; Prongs
+            </text>
+            <text class="cartouche-italic" x="0" y="20" text-anchor="middle">
+              Purveyors of Aids to Magical Mischief-Makers
+            </text>
+            <text class="cartouche-italic" x="0" y="40" text-anchor="middle">
+              are proud to present  ·  THE MARAUDER'S MAP
+            </text>
+          </g>
+        </svg>
+
+        <!-- Footstep / character overlay. Same coordinate system as the SVG. -->
+        <canvas id="footsteps" width="1800" height="1000"></canvas>
+      </div>
+    </div>
+
+    <!-- Floating UI on top of the parchment (visible in MAP view only) -->
+    <header class="ui-top">
+      <h1>The Marauder&rsquo;s Map</h1>
+      <p class="subtitle"><em>I solemnly swear that I am up to no good.</em></p>
+    </header>
+
+    <!-- "All buildings" back button — visible only when drilled into one -->
+    <button class="map-back" id="mapBack" type="button">◂ all buildings</button>
+    <button class="map-rooms-btn" id="mapRoomsBtn" type="button">all rooms ▸</button>
+
+    <footer class="ui-bottom">
+      <span>drag to pan</span>
+      <span class="dot">·</span>
+      <span>scroll to zoom</span>
+      <span class="dot">·</span>
+      <span id="zoomHint">zoom in to see individuals</span>
+      <span class="dot">·</span>
+      <button id="resetBtn" type="button">re-cast the spell</button>
+    </footer>
+
+    <!-- ====================================================== -->
+    <!--   SCREEN 1 — Buildings landing                          -->
+    <!--   The default view: pick a building to enter.           -->
+    <!--   To swap in your own art, replace the inline <svg>     -->
+    <!--   inside .building-art with <img src="img/...">.        -->
+    <!-- ====================================================== -->
+    <section class="screen buildings-screen" id="buildingsScreen" data-active="true">
+      <header class="screen-head">
+        <h1>The Marauder&rsquo;s Map</h1>
+        <p class="screen-subtitle"><em>Choose a building to enter</em></p>
+      </header>
+
+      <div class="building-grid">
+        <!-- ----------- Data First (castle) ----------- -->
+        <button class="building-card" type="button" data-bldg="Data First">
+          <div class="building-art">
+            <svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+              <g class="ink" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <!-- ground -->
+                <line x1="10" y1="205" x2="190" y2="205"/>
+                <!-- LEFT round tower -->
+                <path d="M40 205 L40 90 Q40 60 60 60 Q80 60 80 90 L80 205"/>
+                <line x1="40" y1="90" x2="80" y2="90"/>
+                <!-- conical roof + flag -->
+                <path d="M35 90 L60 40 L85 90 Z"/>
+                <line x1="60" y1="40" x2="60" y2="25"/>
+                <path d="M60 25 L72 28 L60 32 Z" fill="currentColor"/>
+                <!-- crenellations on tower -->
+                <path d="M40 90 L40 86 L46 86 L46 90 M52 90 L52 86 L58 86 L58 90 M64 90 L64 86 L70 86 L70 90 M76 90 L76 86 L80 86 L80 90"/>
+                <!-- tower windows -->
+                <path d="M53 120 L53 108 Q60 100 67 108 L67 120 Z"/>
+                <path d="M53 155 L53 145 Q60 138 67 145 L67 155 Z"/>
+                <!-- RIGHT round tower -->
+                <path d="M120 205 L120 90 Q120 60 140 60 Q160 60 160 90 L160 205"/>
+                <line x1="120" y1="90" x2="160" y2="90"/>
+                <path d="M115 90 L140 40 L165 90 Z"/>
+                <line x1="140" y1="40" x2="140" y2="25"/>
+                <path d="M140 25 L152 28 L140 32 Z" fill="currentColor"/>
+                <path d="M120 90 L120 86 L126 86 L126 90 M132 90 L132 86 L138 86 L138 90 M144 90 L144 86 L150 86 L150 90 M156 90 L156 86 L160 86 L160 90"/>
+                <path d="M133 120 L133 108 Q140 100 147 108 L147 120 Z"/>
+                <path d="M133 155 L133 145 Q140 138 147 145 L147 155 Z"/>
+                <!-- CENTRAL keep -->
+                <path d="M85 205 L85 100 L115 100 L115 205"/>
+                <!-- crenellations -->
+                <path d="M85 100 L85 96 L91 96 L91 100 M97 100 L97 96 L103 96 L103 100 M109 100 L109 96 L115 96 L115 100"/>
+                <!-- arched gate -->
+                <path d="M93 205 L93 178 Q100 168 107 178 L107 205"/>
+                <line x1="100" y1="180" x2="100" y2="205"/>
+                <!-- keep window -->
+                <path d="M95 145 L95 130 Q100 124 105 130 L105 145 Z"/>
+              </g>
+            </svg>
+          </div>
+          <h2>Data First</h2>
+          <p class="bcount" data-count="Data First">— souls</p>
+        </button>
+
+        <!-- ----------- T-Building (Victorian mansion) ----------- -->
+        <button class="building-card" type="button" data-bldg="T-Building">
+          <div class="building-art">
+            <svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+              <g class="ink" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="10" y1="205" x2="190" y2="205"/>
+                <!-- main gable (left) -->
+                <path d="M30 205 L30 110 L80 70 L130 110 L130 205"/>
+                <!-- gable trim X -->
+                <path d="M65 95 L80 88 L95 95"/>
+                <!-- chimney -->
+                <path d="M95 75 L95 50 L108 50 L108 80"/>
+                <!-- secondary gable -->
+                <path d="M115 130 L130 115 L145 130 L145 205"/>
+                <!-- round tower (right) with conical cap -->
+                <path d="M148 205 L148 100 Q148 82 165 82 Q182 82 182 100 L182 205"/>
+                <line x1="148" y1="100" x2="182" y2="100"/>
+                <path d="M143 100 L165 60 L187 100 Z"/>
+                <line x1="165" y1="60" x2="165" y2="46"/>
+                <path d="M165 46 L175 49 L165 52 Z" fill="currentColor"/>
+                <!-- main gable windows -->
+                <path d="M50 130 L50 118 Q57 112 64 118 L64 130 Z"/>
+                <path d="M96 130 L96 118 Q103 112 110 118 L110 130 Z"/>
+                <line x1="57" y1="118" x2="57" y2="130"/>
+                <line x1="103" y1="118" x2="103" y2="130"/>
+                <rect x="50"  y="155" width="14" height="22"/>
+                <line x1="57" y1="155" x2="57" y2="177"/>
+                <rect x="96"  y="155" width="14" height="22"/>
+                <line x1="103" y1="155" x2="103" y2="177"/>
+                <!-- secondary gable window -->
+                <rect x="124" y="148" width="14" height="20"/>
+                <line x1="131" y1="148" x2="131" y2="168"/>
+                <!-- tower windows -->
+                <rect x="158" y="125" width="14" height="20"/>
+                <rect x="158" y="160" width="14" height="20"/>
+                <!-- porch / door -->
+                <path d="M70 205 L70 188 L78 178 L92 178 L100 188 L100 205"/>
+                <path d="M78 205 L78 195 Q85 185 92 195 L92 205"/>
+                <!-- subtle half-timbering on left gable -->
+                <line x1="42" y1="120" x2="42" y2="200"/>
+                <line x1="80"  y1="200" x2="80"  y2="120"/>
+              </g>
+            </svg>
+          </div>
+          <h2>T-Building</h2>
+          <p class="bcount" data-count="T-Building">— souls</p>
+        </button>
+
+        <!-- ----------- FEFL DDB (gothic cathedral) ----------- -->
+        <button class="building-card" type="button" data-bldg="FEFL DDB">
+          <div class="building-art">
+            <svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+              <g class="ink" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="10" y1="225" x2="190" y2="225"/>
+                <!-- LEFT side tower -->
+                <path d="M30 225 L30 130 L60 130 L60 225"/>
+                <path d="M28 130 L45 95 L62 130 Z"/>
+                <line x1="45" y1="95" x2="45" y2="78"/>
+                <path d="M45 78 L52 80 L45 82 Z" fill="currentColor"/>
+                <path d="M40 165 L40 152 Q45 146 50 152 L50 165 Z"/>
+                <path d="M40 192 L40 180 Q45 174 50 180 L50 192 Z"/>
+                <!-- RIGHT side tower -->
+                <path d="M140 225 L140 130 L170 130 L170 225"/>
+                <path d="M138 130 L155 95 L172 130 Z"/>
+                <line x1="155" y1="95" x2="155" y2="78"/>
+                <path d="M155 78 L162 80 L155 82 Z" fill="currentColor"/>
+                <path d="M150 165 L150 152 Q155 146 160 152 L160 165 Z"/>
+                <path d="M150 192 L150 180 Q155 174 160 180 L160 192 Z"/>
+                <!-- CENTRAL nave -->
+                <path d="M65 225 L65 90 L100 35 L135 90 L135 225"/>
+                <line x1="100" y1="35" x2="100" y2="15"/>
+                <path d="M100 15 L112 19 L100 23 Z" fill="currentColor"/>
+                <!-- rose window -->
+                <circle cx="100" cy="115" r="14"/>
+                <line x1="100" y1="101" x2="100" y2="129"/>
+                <line x1="86"  y1="115" x2="114" y2="115"/>
+                <line x1="90"  y1="105" x2="110" y2="125"/>
+                <line x1="110" y1="105" x2="90"  y2="125"/>
+                <!-- pointed arch entrance -->
+                <path d="M85 225 L85 175 Q85 152 100 152 Q115 152 115 175 L115 225"/>
+                <line x1="100" y1="160" x2="100" y2="225"/>
+                <!-- buttresses -->
+                <path d="M62 225 L62 210 L70 210"/>
+                <path d="M138 225 L138 210 L130 210"/>
+                <!-- gothic arches on side towers (windows top) -->
+                <path d="M40 145 L40 138 Q45 132 50 138 L50 145"/>
+                <path d="M150 145 L150 138 Q155 132 160 138 L160 145"/>
+              </g>
+            </svg>
+          </div>
+          <h2>FEFL DDB</h2>
+          <p class="bcount" data-count="FEFL DDB">— souls</p>
+        </button>
+      </div>
+
+      <footer class="screen-foot">
+        <button class="link-btn" type="button" data-action="all-rooms">
+          view all rooms ▸
+        </button>
+      </footer>
+    </section>
+
+    <!-- ====================================================== -->
+    <!--   SCREEN 2 — All-rooms grid (full-page menu)            -->
+    <!-- ====================================================== -->
+    <section class="screen rooms-screen" id="roomsScreen">
+      <header class="screen-head">
+        <button class="link-btn back" type="button" data-action="back-to-buildings">◂ back</button>
+        <h1>All Rooms</h1>
+        <p class="screen-subtitle"><em>15 rooms across the castle</em></p>
+      </header>
+      <div class="rooms-grid" id="roomsGrid"></div>
+      <footer class="screen-foot">
+        <span><i class="key low">·</i> low</span>
+        <span><i class="key med">·</i> normal</span>
+        <span><i class="key high">·</i> high</span>
+        <span><i class="key over">·</i> over capacity</span>
+      </footer>
+    </section>
+
+    <!-- Side panel: building → room list, search, occupancy badges. -->
+    <aside class="panel" id="panel">
+      <header class="panel-head">
+        <h2>The Living Map</h2>
+        <p class="muted"><strong id="totalCount">200</strong> souls about the castle</p>
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="find a name…" autocomplete="off" />
+          <div id="searchHits" class="search-hits" role="listbox"></div>
+        </div>
+      </header>
+      <div class="panel-list" id="roomList"></div>
+      <footer class="panel-foot">
+        <span class="key low">·</span> low
+        <span class="key med">·</span> normal
+        <span class="key high">·</span> high
+        <span class="key over">·</span> over
+      </footer>
+    </aside>
+  </main>
+
+  <script src="rooms-data.js"></script>
+  <script src="map.js"></script>
+  <script src="people.js"></script>
+  <script src="buildings.js"></script>
+</body>
+</html>

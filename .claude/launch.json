@@ -9,6 +9,12 @@
       "env": {
         "PORT": "3100"
       }
+    },
+    {
+      "name": "marauders",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "3200", "--directory", "marauders-map"],
+      "port": 3200
     }
   ]
 }
