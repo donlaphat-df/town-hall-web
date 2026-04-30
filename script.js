@@ -350,7 +350,7 @@ let confettiRAF = null;
 let confettiStart = 0;
 
 const PARTICLE_EMOJIS = ["🌿", "🍃", "🌾", "🌻", "🌼", "🍂", "✨", "🤎"];
-const PARTICLE_COLORS = ["#2f9e44", "#94c973", "#d97706", "#5a7a4f", "#1f7a32", "#4f7d3a"];
+const PARTICLE_COLORS = ["#b86b4a", "#8a9a7b", "#d4a574", "#8c7a4f", "#c19a6b", "#9a4f33"];
 
 function resizeCanvas() {
   const dpr = window.devicePixelRatio || 1;
