@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ลงทะเบียนเข้างาน Town Hall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-leaves" aria-hidden="true">
+    <span class="leaf leaf--1">🌿</span>
+    <span class="leaf leaf--2">🍂</span>
+    <span class="leaf leaf--3">🌾</span>
+    <span class="leaf leaf--4">🌿</span>
+    <span class="leaf leaf--5">🍃</span>
+  </div>
+
+  <main class="page">
+    <section class="card">
+      <a href="/admin" class="admin-link" title="หน้าผู้ดูแลระบบ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3h7v7H3z"/><path d="M14 3h7v7h-7z"/><path d="M14 14h7v7h-7z"/><path d="M3 14h7v7H3z"/>
+        </svg>
+      </a>
+
+      <header class="card__header">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/>
+            <circle cx="10" cy="7" r="4"/>
+            <path d="M21 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M17 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <h1>ลงทะเบียนเข้างาน Town Hall</h1>
+        <p>ยินดีต้อนรับสู่กิจกรรม • กรอกข้อมูลเพื่อเช็คอิน</p>
+      </header>
+
+      <form id="registerForm" class="form" novalidate>
+        <div class="field">
+          <label for="phone">เบอร์โทรศัพท์</label>
+          <div class="input-wrap">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              placeholder="0812345678"
+              inputmode="numeric"
+              autocomplete="tel-national"
+              maxlength="13"
+              required
+            />
+          </div>
+          <small class="hint">ใช้เบอร์เพื่อยืนยันตัวตน — ลงทะเบียนได้เพียง 1 ครั้งต่อเบอร์</small>
+          <small class="error" data-error-for="phone"></small>
+        </div>
+
+        <div class="field">
+          <label for="fullName">ชื่อ-นามสกุล</label>
+          <div class="input-wrap">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input
+              type="text"
+              id="fullName"
+              name="fullName"
+              placeholder="สมชาย ใจดี"
+              autocomplete="name"
+              required
+            />
+          </div>
+          <small class="error" data-error-for="fullName"></small>
+        </div>
+
+        <div class="field">
+          <label for="department">แผนก</label>
+          <div class="select-wrap">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01"/><path d="M9 12h.01"/><path d="M9 15h.01"/><path d="M9 18h.01"/></svg>
+            </span>
+            <select id="department" name="department" required>
+              <option value="" disabled selected>— เลือกแผนกของคุณ —</option>
+            </select>
+            <span class="caret" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </div>
+          <small class="error" data-error-for="department"></small>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          <span>เช็คอินเข้างาน</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+
+        <p class="footer-text">ขอบคุณที่เข้าร่วมงาน Town Hall ครั้งนี้ 🌿</p>
+      </form>
+    </section>
+  </main>
+
+  <!-- Success modal with cute effects -->
+  <div id="successModal" class="modal" hidden aria-hidden="true">
+    <div class="modal__backdrop"></div>
+    <div class="modal__card" role="dialog" aria-labelledby="successTitle">
+      <div class="success-emoji">
+        <span class="se se--main">🌻</span>
+        <span class="se se--orbit se--1">🌿</span>
+        <span class="se se--orbit se--2">🍃</span>
+        <span class="se se--orbit se--3">✨</span>
+        <span class="se se--orbit se--4">🌾</span>
+      </div>
+      <h2 id="successTitle">ยินดีต้อนรับสู่ Town Hall!</h2>
+      <p class="success-greet">สวัสดีคุณ <strong id="successName">—</strong></p>
+      <div class="success-meta">
+        <div class="meta-row">
+          <span class="meta-key">แผนก</span>
+          <span class="meta-val" id="successDept">—</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">เบอร์</span>
+          <span class="meta-val" id="successPhone">—</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">หมายเลข</span>
+          <span class="meta-val" id="successId">—</span>
+        </div>
+      </div>
+      <p class="success-tip">โปรดแสดงหน้าจอนี้ที่จุดต้อนรับเพื่อยืนยันการเช็คอิน</p>
+      <button type="button" id="closeSuccess" class="btn-primary btn-soft">
+        เรียบร้อย • ขอบคุณค่ะ
+      </button>
+    </div>
+    <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  </div>
+
+  <!-- Duplicate registration modal -->
+  <div id="dupModal" class="modal" hidden aria-hidden="true">
+    <div class="modal__backdrop"></div>
+    <div class="modal__card modal__card--warn" role="dialog" aria-labelledby="dupTitle">
+      <div class="warn-emoji">🌼</div>
+      <h2 id="dupTitle">เบอร์นี้เช็คอินไปแล้ว</h2>
+      <p id="dupMessage" class="warn-message">—</p>
+      <button type="button" id="closeDup" class="btn-primary btn-soft">รับทราบ</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

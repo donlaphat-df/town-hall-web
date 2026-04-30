@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>หลังบ้าน Town Hall — สรุปการลงทะเบียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <div class="admin-header__inner">
+      <div class="brand">
+        <div class="brand__logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Town Hall · หลังบ้าน</h1>
+          <p>สรุปการลงทะเบียนเข้างาน</p>
+        </div>
+      </div>
+      <div class="admin-actions">
+        <button id="refreshBtn" class="btn-soft btn-primary btn-mini" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+          <span>รีเฟรช</span>
+        </button>
+        <button id="exportBtn" class="btn-primary btn-mini" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>ดาวน์โหลด CSV</span>
+        </button>
+        <a href="/" class="back-link">← กลับหน้าลงทะเบียน</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="kpi-row">
+      <div class="kpi kpi--clay">
+        <div class="kpi__icon">👥</div>
+        <div class="kpi__body">
+          <div class="kpi__label">ผู้เข้าร่วมทั้งหมด</div>
+          <div class="kpi__value" id="kpiTotal">—</div>
+        </div>
+      </div>
+      <div class="kpi kpi--sage">
+        <div class="kpi__icon">📅</div>
+        <div class="kpi__body">
+          <div class="kpi__label">ลงทะเบียนวันนี้</div>
+          <div class="kpi__value" id="kpiToday">—</div>
+        </div>
+      </div>
+      <div class="kpi kpi--olive">
+        <div class="kpi__icon">🏢</div>
+        <div class="kpi__body">
+          <div class="kpi__label">จำนวนแผนกที่เข้าร่วม</div>
+          <div class="kpi__value" id="kpiDepts">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panels">
+      <div class="panel panel--dept">
+        <div class="panel__header">
+          <h2>แยกตามแผนก</h2>
+          <span class="panel__hint">เรียงจากมากไปน้อย</span>
+        </div>
+        <div id="deptList" class="dept-list">
+          <div class="empty">— ยังไม่มีข้อมูล —</div>
+        </div>
+      </div>
+
+      <div class="panel panel--list">
+        <div class="panel__header">
+          <h2>รายชื่อผู้เข้าร่วม</h2>
+          <div class="search-wrap">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="ค้นหาชื่อ / เบอร์ / แผนก"
+            />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="attendee-table">
+            <thead>
+              <tr>
+                <th class="col-id">#</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>เบอร์โทรศัพท์</th>
+                <th>แผนก</th>
+                <th class="col-time">ลงทะเบียนเมื่อ</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="5" class="empty-row">กำลังโหลด...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
