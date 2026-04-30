@@ -1,6 +1,15 @@
 const form = document.getElementById("registerForm");
-const submitBtn = form.querySelector(".btn-primary");
+const submitBtn = form.querySelector('button[type="submit"]');
 const departmentSelect = form.elements.department;
+
+const stepsTrack = form.querySelector(".steps-track");
+const stepEls = Array.from(stepsTrack.querySelectorAll(".step"));
+const wizardProgress = document.querySelector(".wizard-progress");
+const wpSteps = Array.from(document.querySelectorAll(".wp-step"));
+const wpBars = Array.from(document.querySelectorAll(".wp-bar"));
+
+const sumPhone = document.getElementById("sumPhone");
+const sumName  = document.getElementById("sumName");
 
 const successModal = document.getElementById("successModal");
 const dupModal = document.getElementById("dupModal");
@@ -12,6 +21,10 @@ const dupMessage = document.getElementById("dupMessage");
 const closeSuccessBtn = document.getElementById("closeSuccess");
 const closeDupBtn = document.getElementById("closeDup");
 const confettiCanvas = document.getElementById("confettiCanvas");
+
+const STEP_FIELDS = { 1: "phone", 2: "fullName", 3: "department" };
+let currentStep = 1;
+let isAnimating = false;
 
 /* ---------- Load departments ---------- */
 async function loadDepartments() {
@@ -69,10 +82,6 @@ function setError(name, message) {
   if (input) input.classList.toggle("invalid", Boolean(message));
 }
 
-function clearAllErrors() {
-  Object.keys(validators).forEach((name) => setError(name, ""));
-}
-
 function validateField(name) {
   const fn = validators[name];
   if (!fn) return "";
@@ -85,20 +94,128 @@ function validateField(name) {
 Object.keys(validators).forEach((name) => {
   const input = form.elements[name];
   if (!input) return;
-  const event = input.tagName === "SELECT" ? "change" : "blur";
-  input.addEventListener(event, () => validateField(name));
+  input.addEventListener("blur", () => validateField(name));
   input.addEventListener("input", () => {
     const errorEl = form.querySelector(`[data-error-for="${name}"]`);
     if (errorEl && errorEl.textContent) validateField(name);
   });
+  if (input.tagName === "SELECT") {
+    input.addEventListener("change", () => validateField(name));
+  }
 });
+
+/* ---------- Wizard navigation ---------- */
+function getStepEl(n) {
+  return stepEls.find((el) => Number(el.dataset.step) === n);
+}
+
+function focusStepInput(n) {
+  const stepEl = getStepEl(n);
+  if (!stepEl) return;
+  const input = stepEl.querySelector("input, select");
+  if (!input) return;
+  setTimeout(() => {
+    try { input.focus({ preventScroll: true }); } catch { input.focus(); }
+  }, 60);
+}
+
+function updateProgress(target) {
+  wizardProgress.dataset.current = String(target);
+  wpSteps.forEach((el) => {
+    const n = Number(el.dataset.dot);
+    el.classList.toggle("is-done",   n < target);
+    el.classList.toggle("is-active", n === target);
+  });
+  wpBars.forEach((el, idx) => {
+    const fillIfReached = idx + 1 < target;
+    el.classList.toggle("is-filled", fillIfReached);
+  });
+}
+
+function updateSummary() {
+  sumPhone.textContent = phoneInput.value.trim() || "—";
+  sumName.textContent  = form.elements.fullName.value.trim() || "—";
+}
+
+async function goToStep(target, direction) {
+  if (isAnimating || target === currentStep) return;
+  if (target < 1 || target > stepEls.length) return;
+
+  const fromEl = getStepEl(currentStep);
+  const toEl   = getStepEl(target);
+  if (!fromEl || !toEl) return;
+
+  isAnimating = true;
+
+  const dir = direction || (target > currentStep ? "forward" : "back");
+  const outClass = dir === "forward" ? "step--out-left"  : "step--out-right";
+  const inClass  = dir === "forward" ? "step--in-right"  : "step--in-left";
+
+  fromEl.classList.add(outClass);
+  fromEl.classList.remove("is-active");
+
+  setTimeout(() => {
+    fromEl.hidden = true;
+    fromEl.classList.remove(outClass);
+
+    toEl.hidden = false;
+    toEl.classList.add(inClass);
+    requestAnimationFrame(() => {
+      toEl.classList.add("is-active");
+      toEl.classList.remove(inClass);
+    });
+
+    currentStep = target;
+    updateProgress(target);
+    if (target === 3) updateSummary();
+    focusStepInput(target);
+
+    setTimeout(() => { isAnimating = false; }, 280);
+  }, 220);
+}
+
+function tryAdvanceFrom(stepNum) {
+  const fieldName = STEP_FIELDS[stepNum];
+  const msg = validateField(fieldName);
+  if (msg) {
+    const input = form.elements[fieldName];
+    if (input && typeof input.focus === "function") input.focus();
+    return false;
+  }
+  goToStep(stepNum + 1, "forward");
+  return true;
+}
+
+form.querySelectorAll(".btn-next").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = Number(btn.dataset.target);
+    tryAdvanceFrom(target - 1);
+  });
+});
+form.querySelectorAll(".btn-back").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = Number(btn.dataset.target);
+    goToStep(target, "back");
+  });
+});
+
+/* Enter key advances on text inputs */
+[phoneInput, form.elements.fullName].forEach((input) => {
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const stepNum = Number(input.closest(".step").dataset.step);
+      tryAdvanceFrom(stepNum);
+    }
+  });
+});
+
+updateProgress(1);
 
 /* ---------- Submit ---------- */
 function setLoading(loading) {
   submitBtn.disabled = loading;
-  submitBtn.querySelector("span").textContent = loading
-    ? "กำลังบันทึก..."
-    : "เช็คอินเข้างาน";
+  submitBtn.querySelector("span").textContent = loading ? "กำลังบันทึก..." : "เช็คอินเข้างาน";
 }
 
 async function submitToBackend(payload) {
@@ -113,12 +230,21 @@ async function submitToBackend(payload) {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  clearAllErrors();
 
-  const errors = Object.keys(validators).map(validateField).filter(Boolean);
+  const errors = ["phone", "fullName", "department"]
+    .map((n) => ({ name: n, msg: validateField(n) }))
+    .filter((x) => x.msg);
+
   if (errors.length > 0) {
-    const firstInvalid = form.querySelector(".invalid");
-    if (firstInvalid) firstInvalid.focus();
+    const first = errors[0].name;
+    const stepWithError = Number(
+      form.elements[first].closest(".step").dataset.step
+    );
+    if (stepWithError !== currentStep) {
+      goToStep(stepWithError, stepWithError < currentStep ? "back" : "forward");
+    } else {
+      form.elements[first].focus();
+    }
     return;
   }
 
@@ -139,7 +265,7 @@ form.addEventListener("submit", async (e) => {
       successPhone.textContent = a.phone;
       successId.textContent = "#" + String(a.id).padStart(4, "0");
       openSuccessModal();
-      form.reset();
+      resetWizard();
       return;
     }
 
@@ -155,8 +281,6 @@ form.addEventListener("submit", async (e) => {
         if (name === "_") alert(msg);
         else setError(name, msg);
       });
-      const firstInvalid = form.querySelector(".invalid");
-      if (firstInvalid) firstInvalid.focus();
     } else {
       alert("เกิดข้อผิดพลาด โปรดลองใหม่");
     }
@@ -167,6 +291,21 @@ form.addEventListener("submit", async (e) => {
     setLoading(false);
   }
 });
+
+function resetWizard() {
+  form.reset();
+  ["phone", "fullName", "department"].forEach((n) => setError(n, ""));
+  // Hide all but step 1, show step 1
+  stepEls.forEach((el) => {
+    const n = Number(el.dataset.step);
+    el.hidden = n !== 1;
+    el.classList.toggle("is-active", n === 1);
+    el.classList.remove("step--in-left", "step--in-right", "step--out-left", "step--out-right");
+  });
+  currentStep = 1;
+  updateProgress(1);
+  updateSummary();
+}
 
 /* ---------- Modals ---------- */
 function openSuccessModal() {
@@ -211,7 +350,7 @@ let confettiRAF = null;
 let confettiStart = 0;
 
 const PARTICLE_EMOJIS = ["🌿", "🍃", "🌾", "🌻", "🌼", "🍂", "✨", "🤎"];
-const PARTICLE_COLORS = ["#b86b4a", "#8a9a7b", "#d4a574", "#8c7a4f", "#c19a6b", "#9a4f33"];
+const PARTICLE_COLORS = ["#2f9e44", "#94c973", "#d97706", "#5a7a4f", "#1f7a32", "#4f7d3a"];
 
 function resizeCanvas() {
   const dpr = window.devicePixelRatio || 1;

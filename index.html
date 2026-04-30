@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ลงทะเบียนเข้างาน Town Hall</title>
+  <title>ลงทะเบียน Town Hall · Earth Day 💚</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -42,66 +42,147 @@
         <p>ยินดีต้อนรับสู่กิจกรรม • กรอกข้อมูลเพื่อเช็คอิน</p>
       </header>
 
+      <div class="wizard-progress" data-current="1" aria-label="ความคืบหน้า">
+        <div class="wp-step" data-dot="1">
+          <span class="wp-circle">
+            <span class="wp-num">1</span>
+            <svg class="wp-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="wp-label">เบอร์</span>
+        </div>
+        <div class="wp-bar"><div class="wp-bar__fill"></div></div>
+        <div class="wp-step" data-dot="2">
+          <span class="wp-circle">
+            <span class="wp-num">2</span>
+            <svg class="wp-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="wp-label">ชื่อ</span>
+        </div>
+        <div class="wp-bar"><div class="wp-bar__fill"></div></div>
+        <div class="wp-step" data-dot="3">
+          <span class="wp-circle">
+            <span class="wp-num">3</span>
+            <svg class="wp-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="wp-label">แผนก</span>
+        </div>
+      </div>
+
       <form id="registerForm" class="form" novalidate>
-        <div class="field">
-          <label for="phone">เบอร์โทรศัพท์</label>
-          <div class="input-wrap">
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            </span>
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              placeholder="0812345678"
-              inputmode="numeric"
-              autocomplete="tel-national"
-              maxlength="13"
-              required
-            />
-          </div>
-          <small class="hint">ใช้เบอร์เพื่อยืนยันตัวตน — ลงทะเบียนได้เพียง 1 ครั้งต่อเบอร์</small>
-          <small class="error" data-error-for="phone"></small>
-        </div>
+        <div class="steps-track">
+          <!-- ===== Step 1: Phone ===== -->
+          <section class="step is-active" data-step="1">
+            <div class="step-head">
+              <h2>เริ่มจากเบอร์โทรของคุณ</h2>
+              <p>ใช้เบอร์เพื่อยืนยันตัวตน — ลงทะเบียนได้เพียง 1 ครั้งต่อเบอร์</p>
+            </div>
+            <div class="field">
+              <label for="phone">เบอร์โทรศัพท์</label>
+              <div class="input-wrap">
+                <span class="icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </span>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  placeholder="0812345678"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
+                  maxlength="13"
+                  required
+                />
+              </div>
+              <small class="error" data-error-for="phone"></small>
+            </div>
+            <div class="step-actions step-actions--single">
+              <button type="button" class="btn-primary btn-next" data-target="2">
+                <span>ถัดไป</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </section>
 
-        <div class="field">
-          <label for="fullName">ชื่อ-นามสกุล</label>
-          <div class="input-wrap">
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </span>
-            <input
-              type="text"
-              id="fullName"
-              name="fullName"
-              placeholder="สมชาย ใจดี"
-              autocomplete="name"
-              required
-            />
-          </div>
-          <small class="error" data-error-for="fullName"></small>
-        </div>
+          <!-- ===== Step 2: Full Name ===== -->
+          <section class="step" data-step="2" hidden>
+            <div class="step-head">
+              <h2>ชื่อ-นามสกุลของคุณ</h2>
+              <p>กรอกชื่อจริงเพื่อความถูกต้องในการเช็คอิน</p>
+            </div>
+            <div class="field">
+              <label for="fullName">ชื่อ-นามสกุล</label>
+              <div class="input-wrap">
+                <span class="icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <input
+                  type="text"
+                  id="fullName"
+                  name="fullName"
+                  placeholder="สมชาย ใจดี"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+              <small class="error" data-error-for="fullName"></small>
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-ghost btn-back" data-target="1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m11 18-6-6 6-6"/><path d="M19 12H5"/></svg>
+                <span>ย้อนกลับ</span>
+              </button>
+              <button type="button" class="btn-primary btn-next" data-target="3">
+                <span>ถัดไป</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </section>
 
-        <div class="field">
-          <label for="department">แผนก</label>
-          <div class="select-wrap">
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01"/><path d="M9 12h.01"/><path d="M9 15h.01"/><path d="M9 18h.01"/></svg>
-            </span>
-            <select id="department" name="department" required>
-              <option value="" disabled selected>— เลือกแผนกของคุณ —</option>
-            </select>
-            <span class="caret" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            </span>
-          </div>
-          <small class="error" data-error-for="department"></small>
-        </div>
+          <!-- ===== Step 3: Department ===== -->
+          <section class="step" data-step="3" hidden>
+            <div class="step-head">
+              <h2>คุณอยู่แผนกไหน?</h2>
+              <p>เลือกแผนกที่ใกล้เคียงกับงานของคุณที่สุด</p>
+            </div>
+            <div class="field">
+              <label for="department">แผนก</label>
+              <div class="select-wrap">
+                <span class="icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01"/><path d="M9 12h.01"/><path d="M9 15h.01"/><path d="M9 18h.01"/></svg>
+                </span>
+                <select id="department" name="department" required>
+                  <option value="" disabled selected>— เลือกแผนกของคุณ —</option>
+                </select>
+                <span class="caret" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </div>
+              <small class="error" data-error-for="department"></small>
+            </div>
 
-        <button type="submit" class="btn-primary">
-          <span>เช็คอินเข้างาน</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
+            <div class="summary" aria-label="สรุปข้อมูลที่กรอก">
+              <div class="summary-row">
+                <span class="summary-key">เบอร์โทร</span>
+                <span class="summary-val" id="sumPhone">—</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-key">ชื่อ</span>
+                <span class="summary-val" id="sumName">—</span>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button type="button" class="btn-ghost btn-back" data-target="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m11 18-6-6 6-6"/><path d="M19 12H5"/></svg>
+                <span>ย้อนกลับ</span>
+              </button>
+              <button type="submit" class="btn-primary">
+                <span>เช็คอินเข้างาน</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </section>
+        </div>
 
         <p class="footer-text">ขอบคุณที่เข้าร่วมงาน Town Hall ครั้งนี้ 🌿</p>
       </form>
